@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     max_counter_rounds: int = Field(3, ge=1, le=5)
     poll_interval_s: float = Field(5.0, gt=0.0, le=300.0)
     demo_stop_after_seconds: float = Field(15.0, ge=0.0)
+    followup_nudge_after_hours: float = Field(48.0, gt=0.0)
     db_path: str = "state/agentware.db"
     dry_run: bool = False
 

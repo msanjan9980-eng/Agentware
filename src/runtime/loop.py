@@ -14,6 +14,8 @@ from ..core.models import Decision, Slot
 from ..core.parser_rules import try_parse
 from ..core.policy import Policy
 from ..core.state_machine import TERMINAL, State
+from ..inbox.followup import sweep_stale
+from ..inbox.triage import triage
 from ..io.relay import RelayLike
 from ..llm.decide import llm_decide
 from ..obs.log import log
@@ -34,6 +36,17 @@ async def negotiate(
     while True:
         stop.check()
         await drain_outbox(conn, relay)
+
+        if (
+            sweep_stale(
+                conn,
+                hours=settings.followup_nudge_after_hours,
+                max_rounds=settings.max_counter_rounds,
+            )
+            > 0
+        ):
+            await drain_outbox(conn, relay)
+
         rows = conn.execute(
             f"SELECT id, counterpart, state, rounds FROM negotiations "
             f"WHERE state NOT IN ({placeholders})",
@@ -43,13 +56,44 @@ async def negotiate(
         for neg in rows:
             stop.check()
             inbox = await relay.get(
-                "/messages",
-                params={"to": settings.my_agent_id, "thread": neg["id"]},
+                "/messages", params={"to": settings.my_agent_id, "thread": neg["id"]}
             )
             for msg in inbox.get("messages", []):
                 mid = msg["id"]
                 if not mark_processed(conn, mid):
                     continue
+
+                res = triage(msg.get("subject", ""), msg.get("body", ""), msg.get("from", ""))
+                log.info(
+                    "triage",
+                    neg=neg["id"],
+                    msg=mid,
+                    action=res.action,
+                    priority=res.priority,
+                    reason=res.reason,
+                )
+
+                if res.action == "ignore":
+                    continue
+
+                if res.action in ("reply", "escalate"):
+                    record_and_enqueue(
+                        conn,
+                        neg["id"],
+                        str(uuid.uuid4()),
+                        {
+                            "thread": neg["id"],
+                            "to": msg.get("from"),
+                            "body": "Escalating for human review.",
+                            "reason": res.reason,
+                            "_path": "/messages",
+                        },
+                        prev_state=neg["state"],
+                        new_state="escalated",
+                        event="triage_escalate",
+                    )
+                    continue
+
                 reply = msg.get("body", "")
                 now = datetime.now(UTC)
                 proposed = [
@@ -66,9 +110,8 @@ async def negotiate(
                         settings.llm_model,
                         settings.llm_confidence_threshold,
                     )
-                decision = decision or Decision.escalate("no decision")
                 decision = validate_decision(
-                    decision,
+                    decision or Decision.escalate("no decision"),
                     proposed,
                     policy,
                     now,
@@ -84,17 +127,16 @@ async def negotiate(
                     confidence=decision.confidence,
                 )
                 new_state, payload = _act(decision, msg, neg)
-                if new_state is None:
-                    continue
-                payload["_path"] = "/messages"
-                record_and_enqueue(
-                    conn,
-                    neg["id"],
-                    str(uuid.uuid4()),
-                    payload,
-                    prev_state=neg["state"],
-                    new_state=new_state,
-                )
+                if new_state:
+                    payload["_path"] = "/messages"
+                    record_and_enqueue(
+                        conn,
+                        neg["id"],
+                        str(uuid.uuid4()),
+                        payload,
+                        prev_state=neg["state"],
+                        new_state=new_state,
+                    )
 
         await asyncio.sleep(settings.poll_interval_s)
 

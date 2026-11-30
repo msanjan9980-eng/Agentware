@@ -1,10 +1,19 @@
 [
   {
-    "id": "dbbe44bf-59ae-43f4-adc9-20589ff9e58c",
-    "idempotency_key": "8e57806a-46f6-45d1-b982-b9ac5ecbb692",
-    "sent_at": "2026-11-30T16:02:17.137502+00:00",
+    "id": "bdcdeab4-4668-48e5-a359-3f8decd228e5",
+    "idempotency_key": "b3d9b323-57a3-4317-8dcc-a0fc859919db",
+    "sent_at": "2026-11-30T16:57:42.136653+00:00",
     "path": "/messages",
-    "thread": "demo-ee31c760",
+    "thread": "demo-stale-ba0bf4",
+    "to": "agent-bob",
+    "body": "Following up: are you still interested? (round 2)"
+  },
+  {
+    "id": "0c1880a3-0757-4b08-ad53-532adce685b8",
+    "idempotency_key": "4e3f7def-37a7-4398-8e7f-4ef65c86fe78",
+    "sent_at": "2026-11-30T16:57:47.168939+00:00",
+    "path": "/messages",
+    "thread": "demo-0f556bb9",
     "to": "agent-alice",
     "body": "Accepted.",
     "chosen_slot": "2026-12-07T04:30:00+00:00"

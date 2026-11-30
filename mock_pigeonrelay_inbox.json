@@ -1,13 +1,13 @@
 [
   {
-    "id": "msg-4355451b",
-    "thread": "demo-ee31c760",
+    "id": "msg-00fa4cb4",
+    "thread": "demo-0f556bb9",
     "from": "agent-alice",
     "to": "agent-me",
     "body": "Sounds good, see you then.",
     "proposed_slots": [
       "2026-12-07T04:30:00+00:00"
     ],
-    "received_at": "2026-11-30T16:02:12.107345+00:00"
+    "received_at": "2026-11-30T16:57:42.134780+00:00"
   }
 ]

@@ -1,0 +1,13 @@
+{"path": "traces\\run-20261130-165742.log", "event": "trace_file", "level": "info", "timestamp": "2026-11-30T16:57:42.121674Z"}
+{"thread": "demo-0f556bb9", "slot": "2026-12-07T04:30:00+00:00", "event": "seeded_demo", "level": "info", "timestamp": "2026-11-30T16:57:42.135285Z"}
+{"mode": "mock", "llm": false, "timeout": 15.0, "event": "relay_mode", "level": "info", "timestamp": "2026-11-30T16:57:42.135541Z"}
+{"neg": "demo-stale-ba0bf4", "round": 2, "event": "followup_nudged", "level": "info", "timestamp": "2026-11-30T16:57:42.136307Z"}
+{"path": "/messages", "thread": "demo-stale-ba0bf4", "event": "mock_relay.post", "level": "info", "timestamp": "2026-11-30T16:57:42.136894Z"}
+{"path": "/messages", "count": 1, "event": "mock_relay.get", "level": "info", "timestamp": "2026-11-30T16:57:42.144301Z"}
+{"neg": "demo-0f556bb9", "msg": "msg-00fa4cb4", "action": "schedule", "priority": 1, "reason": "scheduling intent detected", "event": "triage", "level": "info", "timestamp": "2026-11-30T16:57:42.144835Z"}
+{"neg": "demo-0f556bb9", "msg": "msg-00fa4cb4", "action": "accept", "reason": "rule:accept", "confidence": 0.95, "event": "decision", "level": "info", "timestamp": "2026-11-30T16:57:42.152565Z"}
+{"path": "/messages", "count": 0, "event": "mock_relay.get", "level": "info", "timestamp": "2026-11-30T16:57:42.153254Z"}
+{"path": "/messages", "thread": "demo-0f556bb9", "event": "mock_relay.post", "level": "info", "timestamp": "2026-11-30T16:57:47.169297Z"}
+{"path": "/messages", "count": 0, "event": "mock_relay.get", "level": "info", "timestamp": "2026-11-30T16:57:47.169965Z"}
+{"path": "/messages", "count": 0, "event": "mock_relay.get", "level": "info", "timestamp": "2026-11-30T16:57:52.180744Z"}
+{"after_s": 15.0, "event": "demo_finished", "level": "info", "timestamp": "2026-11-30T16:57:57.143212Z"}

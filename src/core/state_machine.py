@@ -26,6 +26,7 @@ ALLOWED: dict[State, set[State]] = {
         State.DECLINED,
         State.EXPIRED,
         State.FAILED,
+        State.ESCALATED,
     },
     State.COUNTERED: {
         State.AWAITING,

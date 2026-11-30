@@ -53,6 +53,7 @@ def record_and_enqueue(
     payload: dict[str, Any],
     prev_state: str,
     new_state: str,
+    event: str = "state_change",
 ) -> None:
     with tx(conn):
         conn.execute(
@@ -65,7 +66,7 @@ def record_and_enqueue(
         )
         _append_audit(
             conn,
-            "state_change",
+            event,
             {"neg": neg_id, "from": prev_state, "to": new_state, "msg_id": msg_id},
         )
 
