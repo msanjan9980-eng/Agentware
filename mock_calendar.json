@@ -1,0 +1,18 @@
+{
+  "owner": "jarvis_agent_01",
+  "booked_events": [
+    {
+      "id": "evt_001",
+      "title": "Existing Meeting",
+      "start": "2026-11-30T10:00:00Z",
+      "end": "2026-11-30T11:00:00Z",
+      "participants": [
+        "boss@example.com"
+      ]
+    }
+  ],
+  "default_free_slots": [
+    "2026-11-30T14:00:00Z to 2026-11-30T16:00:00Z",
+    "2026-12-01T09:00:00Z to 2026-12-01T12:00:00Z"
+  ]
+}
