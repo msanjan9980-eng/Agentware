@@ -2,16 +2,6 @@
   "sent_message_ids": [
     "task_001"
   ],
-  "active_negotiations": {
-    "task_001": {
-      "thread_id": "task_001",
-      "round": 1,
-      "status": "COUNTER_PROPOSED",
-      "last_updated": "2026-11-29T23:39:19.397380Z",
-      "details": {
-        "suggested": "2026-11-30T14:00:00Z to 2026-11-30T16:00:00Z"
-      }
-    }
-  },
+  "active_negotiations": {},
   "escalations": []
 }
