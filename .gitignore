@@ -24,3 +24,9 @@ config.json
 # OS
 .DS_Store
 Thumbs.db
+
+state/
+
+traces/
+
+*.db
