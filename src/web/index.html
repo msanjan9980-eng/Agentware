@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Agentware Dashboard</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1200px;
+           margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.05rem; margin-top: 2rem; border-bottom: 1px solid #ddd;
+         padding-bottom: 0.3rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #eee;
+             vertical-align: top; }
+    th { background: #fafafa; font-weight: 600; }
+    pre { background: #f7f7f7; padding: 0.4rem; margin: 0; overflow-x: auto;
+          font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; }
+    .state-accepted { color: #090; font-weight: 600; }
+    .state-escalated { color: #c80; font-weight: 600; }
+    .state-declined, .state-failed, .state-expired { color: #c00; font-weight: 600; }
+    .live { color: #090; font-size: 0.8rem; font-weight: normal; margin-left: 0.6rem; }
+    .empty { color: #999; }
+  </style>
+</head>
+<body>
+  <h1>Agentware Dashboard <span id="live" class="live">&#9679; live</span></h1>
+
+  <h2>Negotiations</h2>
+  <table id="negs"><thead><tr>
+    <th>ID</th><th>Counterpart</th><th>State</th><th>Rounds</th><th>Updated</th>
+  </tr></thead><tbody></tbody></table>
+
+  <h2>Recent audit events</h2>
+  <table id="audits"><thead><tr>
+    <th style="width:3rem">Seq</th><th style="width:14rem">At</th><th>Event</th><th>Payload</th>
+  </tr></thead><tbody></tbody></table>
+
+  <h2>Outbox</h2>
+  <table id="outbox"><thead><tr>
+    <th>Message ID</th><th>Sent</th><th>Attempts</th><th>Payload</th>
+  </tr></thead><tbody></tbody></table>
+
+  <script>
+    const esc = (s) => String(s).replace(/[&<>]/g,
+      c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+    async function refresh() {
+      const [n, a, o] = await Promise.all([
+        fetch('/api/negotiations').then(r => r.json()),
+        fetch('/api/audit?limit=50').then(r => r.json()),
+        fetch('/api/outbox?limit=50').then(r => r.json()),
+      ]);
+      document.querySelector('#negs tbody').innerHTML = n.length
+        ? n.map(r => `<tr><td>${esc(r.id)}</td><td>${esc(r.counterpart)}</td>` +
+          `<td class="state-${esc(r.state)}">${esc(r.state)}</td>` +
+          `<td>${r.rounds}</td><td>${esc(r.updated_at)}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="empty">no negotiations yet</td></tr>';
+
+      document.querySelector('#audits tbody').innerHTML = a.length
+        ? a.map(r => `<tr><td>${r.seq}</td><td>${esc(r.at)}</td>` +
+          `<td>${esc(r.event)}</td><td><pre>${esc(r.payload)}</pre></td></tr>`).join('')
+        : '<tr><td colspan="4" class="empty">empty</td></tr>';
+
+      document.querySelector('#outbox tbody').innerHTML = o.length
+        ? o.map(r => `<tr><td>${esc(r.message_id)}</td>` +
+          `<td>${r.sent_at ? esc(r.sent_at) : 'pending'}</td>` +
+          `<td>${r.attempts}</td><td><pre>${esc(r.payload)}</pre></td></tr>`).join('')
+        : '<tr><td colspan="4" class="empty">empty</td></tr>';
+    }
+
+    refresh();
+    setInterval(refresh, 2000);
+
+    const es = new EventSource('/api/stream');
+    es.onmessage = () => refresh();
+    es.onerror = () => {
+      const el = document.getElementById('live');
+      el.textContent = '\u25CF reconnecting';
+      el.style.color = '#c80';
+    };
+    es.onopen = () => {
+      const el = document.getElementById('live');
+      el.textContent = '\u25CF live';
+      el.style.color = '#090';
+    };
+  </script>
+</body>
+</html>

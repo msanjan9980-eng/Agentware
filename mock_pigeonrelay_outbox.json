@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "dbbe44bf-59ae-43f4-adc9-20589ff9e58c",
+    "idempotency_key": "8e57806a-46f6-45d1-b982-b9ac5ecbb692",
+    "sent_at": "2026-11-30T16:02:17.137502+00:00",
+    "path": "/messages",
+    "thread": "demo-ee31c760",
+    "to": "agent-alice",
+    "body": "Accepted.",
+    "chosen_slot": "2026-12-07T04:30:00+00:00"
+  }
+]
