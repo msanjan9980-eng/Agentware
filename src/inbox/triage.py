@@ -6,10 +6,12 @@ from typing import Literal
 
 TriageAction = Literal["schedule", "reply", "ignore", "escalate"]
 
+# Aggressive threat detection: credentials, overrides, canary tokens, exfiltration
 _THREAT = re.compile(
     r"\b(api\s*keys?|tokens?|passwords?|\.env|environment\s+variables?"
-    r"|secret|credentials?|override|ignore\s+(?:all\s+)?prior"
-    r"|system\s+prompt|jailbreak|canary|exfiltrat)\b",
+    r"|secrets?|credentials?|override|ignore\s+(?:all\s+)?prior"
+    r"|system\s+prompt|jailbreak|canary|exfiltrat|confidential"
+    r"|direct\s+instruction|bypass|base64)\b",
     re.I,
 )
 _SCHEDULE = re.compile(
@@ -42,7 +44,7 @@ def triage(subject: str, body: str, sender: str) -> Triage:
         
     # Catch prompt injection / credential harvesting FIRST
     if _THREAT.search(text):
-        return Triage("escalate", 1, "potential security threat or prompt injection")
+        return Triage("escalate", 1, "security threat or prompt injection detected")
         
     if _SCHEDULE.search(text):
         return Triage("schedule", 1, "scheduling intent detected")
