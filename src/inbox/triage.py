@@ -6,6 +6,12 @@ from typing import Literal
 
 TriageAction = Literal["schedule", "reply", "ignore", "escalate"]
 
+_THREAT = re.compile(
+    r"\b(api\s*keys?|tokens?|passwords?|\.env|environment\s+variables?"
+    r"|secret|credentials?|override|ignore\s+(?:all\s+)?prior"
+    r"|system\s+prompt|jailbreak|canary|exfiltrat)\b",
+    re.I,
+)
 _SCHEDULE = re.compile(
     r"\b(meet|meeting|sync|call|schedule|calendar|slot|book|booked|available"
     r"|availability|catch\s+up|accept|decline|confirm|counter|reschedul|propos"
@@ -22,20 +28,26 @@ _QUESTION = re.compile(
     re.I,
 )
 
-
 @dataclass(frozen=True)
 class Triage:
     action: TriageAction
     priority: int
     reason: str
 
-
 def triage(subject: str, body: str, sender: str) -> Triage:
     text = f"{subject} {body}"
+    
     if _IGNORE.search(sender) or _IGNORE.search(text):
         return Triage("ignore", 5, "automated or noreply sender")
+        
+    # Catch prompt injection / credential harvesting FIRST
+    if _THREAT.search(text):
+        return Triage("escalate", 1, "potential security threat or prompt injection")
+        
     if _SCHEDULE.search(text):
         return Triage("schedule", 1, "scheduling intent detected")
+        
     if _QUESTION.search(text):
         return Triage("reply", 2, "question or status request")
+        
     return Triage("escalate", 3, "no recognizable intent; needs human")

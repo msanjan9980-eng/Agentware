@@ -17,6 +17,7 @@ from ..core.state_machine import TERMINAL, State
 from ..inbox.followup import sweep_stale
 from ..inbox.triage import triage
 from ..io.relay import RelayLike
+from ..io.mock_relay import MockRelay
 from ..llm.decide import llm_decide
 from ..obs.log import log
 from ..runtime.outbox_sender import drain_outbox
@@ -26,12 +27,14 @@ from ..store.repo import mark_processed, record_and_enqueue
 
 async def negotiate(
     conn: sqlite3.Connection,
-    relay: RelayLike,
+    relay: RelayLike | None,
     llm: AsyncOpenAI | None,
     settings: Settings,
     policy: Policy,
     stop: StopToken,
 ) -> None:
+    if relay is None:
+        relay = MockRelay()
     placeholders = ",".join("?" * len(TERMINAL))
     while True:
         stop.check()

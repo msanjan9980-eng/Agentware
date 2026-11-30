@@ -1,0 +1,32 @@
+[
+  {
+    "id": "b64daf00-43f1-42b3-8f35-7eee3cb46d4a",
+    "idempotency_key": "49bc4d37-67ff-4a6d-a228-d458fece94a4",
+    "sent_at": "2026-11-30T17:33:30.392829+00:00",
+    "path": "/messages",
+    "thread": "thread-dd054d",
+    "to": "human@example.com",
+    "body": "Accepted.",
+    "chosen_slot": "2026-12-07T04:30:00+00:00"
+  },
+  {
+    "id": "46a328d8-dd30-4df1-bf62-e3af25b4814d",
+    "idempotency_key": "bcc71fbe-d005-418e-a76b-9f4a5f4db094",
+    "sent_at": "2026-11-30T17:40:11.164703+00:00",
+    "path": "/messages",
+    "thread": "thread-f6cec8",
+    "to": "human@example.com",
+    "body": "Escalating.",
+    "reason": "no decision"
+  },
+  {
+    "id": "baa474f8-5e08-4e86-b0c6-5c6fd23f7db4",
+    "idempotency_key": "c029ecf7-f265-4d99-a6f2-b7bb5cc00e0f",
+    "sent_at": "2026-11-30T17:40:11.178278+00:00",
+    "path": "/messages",
+    "thread": "thread-5d03fd",
+    "to": "human@example.com",
+    "body": "Escalating.",
+    "reason": "no decision"
+  }
+]

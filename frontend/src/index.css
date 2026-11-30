@@ -5,20 +5,17 @@
 @tailwind utilities;
 
 body {
-  @apply bg-background text-textMain font-sans antialiased selection:bg-primary/30;
+  @apply bg-bg text-textMain font-sans antialiased selection:bg-primary/30 overflow-hidden;
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  @apply bg-background;
-}
-::-webkit-scrollbar-thumb {
-  @apply bg-border rounded-full hover:bg-zinc-700 transition-colors;
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { @apply bg-zinc-800 rounded-full hover:bg-zinc-700 transition-colors; }
+
+.glass-panel {
+  @apply bg-panel backdrop-blur-xl border border-border rounded-2xl shadow-2xl;
 }
 
-.code-font {
-  font-family: 'JetBrains Mono', monospace;
+.input-field {
+  @apply w-full bg-zinc-900/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-textMain focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all placeholder:text-zinc-600;
 }
